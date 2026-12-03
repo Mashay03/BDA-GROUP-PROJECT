@@ -1,1 +1,31 @@
-datasets
+# Data is too large for GitHub - download it (see README) and rebuild with the pipeline
+data/
+datasets/
+*.db
+*.jsonl
+*.jsonl.gz
+*.parquet
+
+# Python / Spark / R
+__pycache__/
+*.pyc
+.venv/
+venv/
+spark-warehouse/
+metastore_db/
+derby.log
+.Rhistory
+.RData
+.Rproj.user/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Videos, archives, IDE settings
+*.mp4
+*.mov
+*.mkv
+*.zip
+.idea/

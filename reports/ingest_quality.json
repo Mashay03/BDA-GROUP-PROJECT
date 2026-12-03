@@ -1,0 +1,59 @@
+{
+  "limit": null,
+  "products": {
+    "lines_read": 137269,
+    "json_errors": 0,
+    "null_values": {
+      "price": 75261,
+      "store": 4361,
+      "main_category": 11036,
+      "title": 9
+    },
+    "price_types": {
+      "NoneType": 75261,
+      "float": 61972,
+      "str": 36
+    },
+    "main_category": {
+      "Video Games": 81255,
+      "Computers": 17235,
+      "All Electronics": 14816,
+      "null": 11035,
+      "Cell Phones & Accessories": 3884,
+      "Toys & Games": 2733,
+      "Software": 1511,
+      "Industrial & Scientific": 1079,
+      "Amazon Home": 737,
+      "Home Audio & Theater": 443,
+      "Tools & Home Improvement": 369,
+      "Office Products": 295,
+      "Sports & Outdoors": 244,
+      "Buy a Kindle": 220,
+      "Movies & TV": 197
+    },
+    "empty_categories": 12637,
+    "empty_description": 51730,
+    "empty_features": 39498,
+    "rows_written": 137269,
+    "category_rows_written": 534304,
+    "seconds": 10.7
+  },
+  "reviews": {
+    "lines_read": 4624615,
+    "json_errors": 0,
+    "missing_fields": {},
+    "null_values": {
+      "text": 323
+    },
+    "type_errors": {},
+    "rating_values": {
+      "4.0": 617251,
+      "5.0": 2827881,
+      "3.0": 340086,
+      "1.0": 589519,
+      "2.0": 249878
+    },
+    "rows_written": 4624615,
+    "seconds": 68.7
+  }
+}

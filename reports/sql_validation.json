@@ -1,0 +1,132 @@
+{
+  "all_checks_passed": true,
+  "count_mismatches": {},
+  "db_size_gb": 3.76,
+  "seconds": 233.8,
+  "checks": {
+    "row_counts": [
+      {
+        "tbl": "products",
+        "n": 137269
+      },
+      {
+        "tbl": "product_categories",
+        "n": 534304
+      },
+      {
+        "tbl": "users",
+        "n": 2766656
+      },
+      {
+        "tbl": "reviews",
+        "n": 4570962
+      },
+      {
+        "tbl": "ratings",
+        "n": 4555500
+      }
+    ],
+    "orphan_reviews": [
+      {
+        "orphan_reviews": 0
+      }
+    ],
+    "duplicate_user_item_ratings": [
+      {
+        "duplicates": 0
+      }
+    ],
+    "rating_out_of_range": [
+      {
+        "bad_ratings": 0
+      }
+    ],
+    "rating_distribution": [
+      {
+        "rating": 1,
+        "n": 581765,
+        "pct": 12.7
+      },
+      {
+        "rating": 2,
+        "n": 246928,
+        "pct": 5.4
+      },
+      {
+        "rating": 3,
+        "n": 336178,
+        "pct": 7.4
+      },
+      {
+        "rating": 4,
+        "n": 610082,
+        "pct": 13.3
+      },
+      {
+        "rating": 5,
+        "n": 2796009,
+        "pct": 61.2
+      }
+    ],
+    "matrix_sparsity": [
+      {
+        "n_ratings": 4555500,
+        "n_users": 2766656,
+        "n_items": 137249,
+        "sparsity_pct": 99.9988
+      }
+    ],
+    "top_platforms": [
+      {
+        "platform": "PC",
+        "n_reviews": 1202777,
+        "avg_rating": 3.9
+      },
+      {
+        "platform": "PlayStation 4",
+        "n_reviews": 438259,
+        "avg_rating": 4.05
+      },
+      {
+        "platform": "Nintendo Switch",
+        "n_reviews": 435814,
+        "avg_rating": 4.28
+      },
+      {
+        "platform": "Xbox One",
+        "n_reviews": 419778,
+        "avg_rating": 3.93
+      },
+      {
+        "platform": "Xbox 360",
+        "n_reviews": 281736,
+        "avg_rating": 4.06
+      },
+      {
+        "platform": "PlayStation 3",
+        "n_reviews": 269699,
+        "avg_rating": 4.12
+      },
+      {
+        "platform": "Wii",
+        "n_reviews": 228070,
+        "avg_rating": 4.05
+      },
+      {
+        "platform": "Nintendo 3DS & 2DS",
+        "n_reviews": 149795,
+        "avg_rating": 4.38
+      },
+      {
+        "platform": "Nintendo DS",
+        "n_reviews": 102638,
+        "avg_rating": 4.22
+      },
+      {
+        "platform": "PlayStation 2",
+        "n_reviews": 87236,
+        "avg_rating": 4.08
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "data": {
+    "ratings_total": 4555500,
+    "min_ratings_filter": 5,
+    "ratings_after_filter": 828982,
+    "users": 96701,
+    "products": 27390,
+    "density_pct": 0.0313,
+    "train_rows": 663519,
+    "test_rows": 165463,
+    "test_rows_scored": 165367
+  },
+  "params": {
+    "rank": 10,
+    "regParam": 0.3,
+    "maxIter": 10,
+    "bias_damping": 10,
+    "seed": 42
+  },
+  "rating_prediction": {
+    "als_on_bias_residuals": {
+      "rmse": 1.079,
+      "mae": 0.79
+    },
+    "baseline_user_item_bias": {
+      "rmse": 1.0649,
+      "mae": 0.7868
+    },
+    "baseline_product_mean": {
+      "rmse": 1.1563,
+      "mae": 0.8657
+    },
+    "baseline_global_mean": {
+      "rmse": 1.1919,
+      "mae": 0.9371,
+      "value": 4.267
+    }
+  },
+  "ranking": {
+    "k": 10,
+    "relevant_definition": "test rating >= 4",
+    "als": {
+      "precision_at_k": 0.00035,
+      "recall_at_k": 0.00129,
+      "users_evaluated": 2000
+    },
+    "baseline_most_popular": {
+      "precision_at_k": 0.0058,
+      "recall_at_k": 0.03117,
+      "users_evaluated": 2000
+    }
+  },
+  "timing_seconds": {
+    "als_fit": 17.1,
+    "total": 89.4
+  },
+  "spark_version": "4.3.0"
+}

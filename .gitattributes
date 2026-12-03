@@ -1,0 +1,7 @@
+# Keep consistent line endings across Windows and Mac/Linux
+* text=auto
+# Binary files: never convert line endings
+*.pdf binary
+*.docx binary
+*.png binary
+*.jpg binary

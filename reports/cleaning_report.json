@@ -1,0 +1,28 @@
+{
+  "products": {
+    "rows_in": 137269,
+    "dropped_missing_id": 0,
+    "dropped_duplicate_id": 0,
+    "price_parsed": 61960,
+    "price_missing_or_invalid": 75309,
+    "release_year_parsed": 129174,
+    "rows_out": 137269,
+    "category_rows_out": 534304
+  },
+  "reviews": {
+    "rows_in": 4624615,
+    "dropped_missing_key": 0,
+    "dropped_bad_rating": 0,
+    "dropped_bad_date": 0,
+    "dropped_duplicate": 53653,
+    "empty_text": 3564,
+    "not_in_catalog": 0,
+    "rows_out": 4570962,
+    "seconds": 68.5
+  },
+  "ratings": {
+    "review_rows": 4570962,
+    "rating_rows": 4555500,
+    "repeat_user_item_reviews_collapsed": 15462
+  }
+}
