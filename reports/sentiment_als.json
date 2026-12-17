@@ -1,0 +1,66 @@
+{
+  "adjustment": "adjusted = clip(rating + lambda * afinn_mean, 1, 5); implicit confidence = adjusted / mean(adjusted)",
+  "params": {
+    "explicit_rank": 50,
+    "explicit_regParam": 0.5,
+    "implicit_rank": 50,
+    "implicit_alpha": 40.0,
+    "maxIter": 10,
+    "seed": 42
+  },
+  "lambda_validation": [
+    {
+      "lambda": 0.0,
+      "val_rmse": 1.0724,
+      "val_mae": 0.7939
+    },
+    {
+      "lambda": 0.1,
+      "val_rmse": 1.0745,
+      "val_mae": 0.7866
+    },
+    {
+      "lambda": 0.25,
+      "val_rmse": 1.0803,
+      "val_mae": 0.777
+    },
+    {
+      "lambda": 0.5,
+      "val_rmse": 1.0929,
+      "val_mae": 0.7675
+    }
+  ],
+  "chosen_lambda": 0.0,
+  "sentiment_lambda": 0.1,
+  "test_results": {
+    "plain": {
+      "lambda": 0.0,
+      "explicit": {
+        "rmse": 1.0726,
+        "mae": 0.7938,
+        "precision_at_10": 0.0005,
+        "recall_at_10": 0.00237
+      },
+      "implicit": {
+        "precision_at_10": 0.01739,
+        "recall_at_10": 0.09567
+      }
+    },
+    "sentiment": {
+      "lambda": 0.1,
+      "explicit": {
+        "rmse": 1.0748,
+        "mae": 0.7865,
+        "precision_at_10": 0.00035,
+        "recall_at_10": 0.00145
+      },
+      "implicit": {
+        "precision_at_10": 0.01759,
+        "recall_at_10": 0.09688
+      }
+    }
+  },
+  "evaluation": "held-out original ratings; relevant = original rating >= 4",
+  "timing_seconds": 633.4,
+  "spark_version": "4.3.0"
+}

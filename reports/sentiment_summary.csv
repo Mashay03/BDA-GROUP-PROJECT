@@ -1,0 +1,5 @@
+"metric","value"
+"reviews_scored",4570962
+"reviews_with_a_matched_word",4196426
+"pearson_rating_vs_afinn_mean",0.595728590266758
+"spearman_rating_vs_afinn_mean",0.537773908011888

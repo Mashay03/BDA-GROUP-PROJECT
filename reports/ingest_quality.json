@@ -36,7 +36,7 @@
     "empty_features": 39498,
     "rows_written": 137269,
     "category_rows_written": 534304,
-    "seconds": 10.7
+    "seconds": 9.8
   },
   "reviews": {
     "lines_read": 4624615,
@@ -54,6 +54,6 @@
       "2.0": 249878
     },
     "rows_written": 4624615,
-    "seconds": 68.7
+    "seconds": 61.2
   }
 }
