@@ -1,0 +1,277 @@
+---
+title: "Amazon Video Games Recommender: Results Dashboard"
+subtitle: "KT44102 Big Data and Analytics, Group 4, UMS FKI"
+output:
+  html_document:
+    theme: paper
+    toc: true
+    toc_float: true
+    self_contained: true
+    df_print: paged
+---
+
+<!-- AI-assisted (Claude), 2026-12-06 -->
+<!-- Phase 3 dashboard (owner: Asran). Knit from the repo root:  Rscript -e "rmarkdown::render('dashboard.Rmd')"
+     Needs the outputs of pipeline steps 1-11 (reports/*.json, reports/*.csv, outputs/figures/*.png).
+     A figure whose input file is missing prints a notice instead of failing the whole page.
+     The interpretation sentences are drafts: rewrite them in the team's own words before submitting. -->
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 7.5, fig.height = 4.6, dpi = 150)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(jsonlite)
+
+# Same monochrome look as the Phase 2 figures (src/04_eda.R)
+ink <- "#2B2B2B"; mid <- "#8A8A8A"; light <- "#C9C9C9"
+theme_report <- function() {
+  theme_minimal(base_size = 11) +
+    theme(plot.title = element_text(face = "bold", size = 13, colour = ink),
+          plot.subtitle = element_text(size = 10, colour = "#555555", margin = margin(b = 8)),
+          plot.caption = element_text(size = 8, colour = "#777777", hjust = 0),
+          axis.title = element_text(size = 10, colour = "#444444"),
+          axis.text = element_text(colour = "#555555"),
+          panel.grid.minor = element_blank(),
+          panel.grid.major = element_line(colour = "#E6E6E6", linewidth = 0.3),
+          strip.text = element_text(face = "bold", colour = ink, hjust = 0),
+          legend.position = "bottom",
+          plot.title.position = "plot", plot.caption.position = "plot")
+}
+theme_set(theme_report())
+cap <- function(src) paste0("Source: ", src, " Amazon Reviews 2023, Video Games. Group 4.")
+
+rpt <- function(f) file.path("reports", f)
+has <- function(...) all(file.exists(c(...)))
+missing_note <- function(...) cat("*Figure not available: run the pipeline to create", paste(c(...), collapse = ", "), "*\n")
+note <- function(...) cat("\n\n**Interpretation.** ", ..., "\n\n", sep = "")
+fmt <- function(x, d = 3) formatC(x, format = "f", digits = d)
+
+# Model results, assembled once for figures 5 and 6
+tuning_f <- rpt("als_tuning.json"); sent_f <- rpt("sentiment_als.json"); rbase_f <- rpt("r_baseline.csv")
+spark_models <- NULL
+if (has(tuning_f)) {
+  tr <- fromJSON(tuning_f)$test_results
+  g <- function(m, k) if (is.null(tr[[m]][[k]])) NA_real_ else tr[[m]][[k]]
+  spark_models <- data.frame(
+    model = c("Global mean", "Product mean", "User + product bias", "Most popular",
+              "Explicit ALS (tuned)", "Implicit ALS (tuned)"),
+    rmse = c(g("global_mean", "rmse"), g("product_mean", "rmse"), g("user_product_bias", "rmse"), NA,
+             g("explicit_als_tuned", "rmse"), NA),
+    mae = c(g("global_mean", "mae"), g("product_mean", "mae"), g("user_product_bias", "mae"), NA,
+            g("explicit_als_tuned", "mae"), NA),
+    p10 = c(NA, NA, NA, g("most_popular", "precision_at_10"), g("explicit_als_tuned", "precision_at_10"),
+            g("implicit_als_tuned", "precision_at_10")),
+    r10 = c(NA, NA, NA, g("most_popular", "recall_at_10"), g("explicit_als_tuned", "recall_at_10"),
+            g("implicit_als_tuned", "recall_at_10")),
+    tool = "Spark / Python (full 5-core data)", stringsAsFactors = FALSE)
+  if (has(sent_f)) {
+    sj <- fromJSON(sent_f); s <- sj$test_results$sentiment
+    lam <- sj$sentiment_lambda
+    spark_models <- rbind(spark_models, data.frame(
+      model = paste0(c("Explicit", "Implicit"), " ALS + sentiment (lambda ", lam, ")"),
+      rmse = c(s$explicit$rmse, NA), mae = c(s$explicit$mae, NA),
+      p10 = c(s$explicit$precision_at_10, s$implicit$precision_at_10),
+      r10 = c(s$explicit$recall_at_10, s$implicit$recall_at_10),
+      tool = "Spark / Python (full 5-core data)", stringsAsFactors = FALSE))
+  }
+}
+all_models <- spark_models
+if (has(rbase_f)) {
+  rb <- read.csv(rbase_f)
+  r_models <- data.frame(model = rb$model, rmse = rb$rmse, mae = rb$mae, p10 = rb$precision_at_10,
+                         r10 = rb$recall_at_10,
+                         tool = sprintf("R recommenderlab (%s-user sample)", format(rb$n_users[1], big.mark = ",")),
+                         stringsAsFactors = FALSE)
+  all_models <- rbind(all_models, r_models)
+}
+```
+
+This page shows the main results of the Phase 3 pipeline: how reviews and sentiment look, which model
+recommends best, how the R and Spark runtimes compare, and how the ALS parameters were chosen.
+Figures 1 to 3 are reused from Phase 2.
+
+# The data
+
+### Figure 1. Rating distribution
+
+```{r fig1, out.width="85%"}
+f <- file.path("outputs", "figures", "fig1_rating_distribution.png")
+if (file.exists(f)) knitr::include_graphics(f) else missing_note(f)
+```
+
+**Interpretation.** Ratings are heavily skewed to the top: 61.2% are five stars and the mean is 4.05. There are more
+one-star reviews (12.7%) than two- or three-star ones, so the shape is a J, not a bell. Rating
+prediction therefore starts from an easy, high average, which is why the global mean is already hard to beat.
+
+### Figure 2. User-product sparsity
+
+```{r fig2, out.width="85%"}
+f <- file.path("outputs", "figures", "fig2_interaction_sparsity.png")
+if (file.exists(f)) knitr::include_graphics(f) else missing_note(f)
+```
+
+**Interpretation.** The user-product matrix is 99.9988% empty; 73.1% of users rated a single product and 27.9% of
+products have one rating. Most users and products give collaborative filtering almost nothing to learn from, which is
+the cold-start problem and the reason the models use only users and products with 5 or more ratings.
+
+### Figure 3. Rating by platform
+
+```{r fig3, out.width="85%"}
+f <- file.path("outputs", "figures", "fig4_rating_by_platform.png")
+if (file.exists(f)) knitr::include_graphics(f) else missing_note(f)
+```
+
+**Interpretation.** Average ratings differ by platform, from 4.38 for Nintendo 3DS and 2DS down to 3.90 for PC, and PC
+is also the most-reviewed platform (1.2M reviews). The differences are small but real, because the
+intervals are tiny with this many reviews.
+
+# Sentiment
+
+### Figure 4. Review sentiment by star rating
+
+```{r fig4}
+f <- rpt("sentiment_by_rating.csv")
+if (has(f)) {
+  d <- read.csv(f)
+  p <- ggplot(d, aes(factor(rating), mean_afinn, group = 1)) +
+    geom_hline(yintercept = 0, colour = light) +
+    geom_line(colour = mid, linewidth = 0.6) +
+    geom_point(size = 3.5, colour = ink) +
+    geom_text(aes(label = fmt(mean_afinn, 2)), vjust = -1.1, size = 3.3, colour = ink) +
+    scale_y_continuous(expand = expansion(mult = c(0.1, 0.2))) +
+    labs(title = "Review sentiment rises with the star rating",
+         subtitle = "Mean AFINN score per matched word (-5 to +5), by star rating",
+         x = "Star rating", y = "Mean AFINN score", caption = cap("Review text scored with tidytext AFINN."))
+  print(p)
+  sf <- rpt("sentiment_summary.csv")
+  rho <- if (has(sf)) with(read.csv(sf), value[metric == "spearman_rating_vs_afinn_mean"]) else NA
+  note("Mean sentiment goes from ", fmt(d$mean_afinn[d$rating == min(d$rating)], 2), " at one star to ",
+       fmt(d$mean_afinn[d$rating == max(d$rating)], 2), " at five stars",
+       if (!is.na(rho)) paste0(" (Spearman correlation ", fmt(rho, 2), ")") else "",
+       ", so the text broadly agrees with the stars. The agreement is only moderate: AFINN is a bag-of-words score and misses negation and sarcasm.")
+} else missing_note(f)
+```
+
+# Model comparison
+
+### Figure 5. Rating prediction error (RMSE and MAE)
+
+```{r fig5, fig.height=5.2}
+if (!is.null(all_models) && any(!is.na(all_models$rmse))) {
+  d <- all_models |> filter(!is.na(rmse)) |>
+    pivot_longer(c(rmse, mae), names_to = "metric", values_to = "value") |>
+    mutate(metric = toupper(metric), model = factor(model, levels = rev(unique(model))))
+  p <- ggplot(d, aes(value, model)) +
+    geom_col(fill = mid, width = 0.65) +
+    geom_text(aes(label = fmt(value)), hjust = -0.15, size = 3, colour = ink) +
+    facet_grid(tool ~ metric, scales = "free_y", space = "free_y", labeller = labeller(tool = label_wrap_gen(16))) +
+    scale_x_continuous(expand = expansion(mult = c(0, 0.18))) +
+    labs(title = "Which model predicts ratings best?",
+         subtitle = "Held-out test ratings, lower is better.
+R models use a user sample, so compare within each panel.",
+         x = "Error (stars)", y = NULL, caption = cap("reports/als_tuning.json, sentiment_als.json, r_baseline.csv."))
+  print(p)
+  best <- d |> filter(metric == "RMSE", grepl("Spark", tool)) |> slice_min(value, n = 1, with_ties = FALSE)
+  bm <- as.character(best$model)
+  bias_rmse <- spark_models$rmse[spark_models$model == "User + product bias"]
+  gap <- bias_rmse - best$value
+  why <- if (grepl("ALS", bm) && gap < 0.005) paste0("That is only ", fmt(gap, 4), " better than the user + product bias model (", fmt(bias_rmse),
+                                                    "), effectively a tie: with so few ratings per user, the latent factors add almost nothing beyond the biases.")
+         else if (grepl("ALS", bm)) "Here the latent factors add signal beyond user and product averages."
+         else "Simple bias models are strong on sparse ratings: most of the signal is how generous a user is and how well liked a product is, which leaves little for latent factors to add."
+  note("On the full 5-core data the lowest RMSE belongs to ", bm, " (", fmt(best$value), "). ", why)
+} else missing_note(tuning_f)
+```
+
+### Figure 6. Top-10 recommendation quality (Precision@10 and Recall@10)
+
+```{r fig6, fig.height=5.2}
+if (!is.null(all_models) && any(!is.na(all_models$p10))) {
+  d <- all_models |> filter(!is.na(p10)) |>
+    pivot_longer(c(p10, r10), names_to = "metric", values_to = "value") |>
+    mutate(metric = ifelse(metric == "p10", "Precision@10", "Recall@10"),
+           model = factor(model, levels = rev(unique(model))))
+  p <- ggplot(d, aes(value, model)) +
+    geom_col(fill = mid, width = 0.65) +
+    geom_text(aes(label = fmt(value, 4)), hjust = -0.1, size = 3, colour = ink) +
+    facet_grid(tool ~ metric, scales = "free", space = "free_y", labeller = labeller(tool = label_wrap_gen(16))) +
+    scale_x_continuous(expand = expansion(mult = c(0, 0.25))) +
+    labs(title = "Which model recommends best?",
+         subtitle = "Relevant = held-out rating of 4 or more; products already rated are excluded.
+Higher is better.",
+         x = NULL, y = NULL, caption = cap("reports/als_tuning.json, sentiment_als.json, r_baseline.csv."))
+  print(p)
+  best <- d |> filter(metric == "Precision@10", grepl("Spark", tool)) |> slice_max(value, n = 1, with_ties = FALSE)
+  note("The best Spark model for top-10 ranking is ", as.character(best$model), " (Precision@10 ", fmt(best$value, 4), "). ",
+       "Ranking and rating prediction are different tasks: a model that predicts stars well need not put the right ",
+       "products first, which is why implicit feedback (treating every review as a signal of interest) is compared here.")
+} else missing_note(tuning_f)
+```
+
+# Scale
+
+### Figure 7. Runtime against data size, R and Spark
+
+```{r fig7}
+f <- rpt("scaling.csv")
+if (has(f)) {
+  d <- read.csv(f)
+  long <- bind_rows(
+    data.frame(ratings = d$ratings, seconds = d$spark_seconds, tool = "Spark ALS"),
+    data.frame(ratings = d$ratings, seconds = d$r_seconds, tool = "R recommenderlab IBCF"))
+  fail <- d |> filter(r_status != "ok")
+  p <- ggplot(long, aes(ratings, seconds, linetype = tool, shape = tool)) +
+    geom_line(colour = ink, na.rm = TRUE) + geom_point(size = 3, colour = ink, na.rm = TRUE) +
+    scale_x_log10(labels = scales::comma, expand = expansion(mult = 0.08)) + scale_y_log10() + annotation_logticks(sides = "l", colour = light) +
+    labs(title = "Runtime against data size", linetype = NULL, shape = NULL,
+         subtitle = "Same task: train on x% of the 5-core ratings and predict the held-out 20%.
+Log scales.",
+         x = "Ratings used", y = "Seconds", caption = cap("reports/scaling.csv."))
+  if (nrow(fail) > 0) {
+    p <- p + geom_vline(xintercept = min(fail$ratings), colour = mid, linetype = "dotted") +
+      annotate("text", x = min(fail$ratings), y = max(long$seconds, na.rm = TRUE), hjust = -0.04, size = 3,
+               colour = "#555555", label = "R did not finish from this size on (600 s limit or memory)")
+  }
+  print(p)
+  ok <- d |> filter(r_status == "ok")
+  txt <- if (nrow(ok) > 0) paste0("At ", format(max(ok$ratings), big.mark = ","), " ratings R took ",
+                                  fmt(max(ok$r_seconds), 1), " s against ", fmt(ok$spark_seconds[which.max(ok$ratings)], 1),
+                                  " s for Spark (speedup ", fmt(ok$speedup[which.max(ok$ratings)], 1), "x). ") else ""
+  if (nrow(fail) > 0) txt <- paste0(txt, "R did not finish the ", format(100 * fail$fraction[1]), "% run (", sub("^failed: ?", "", fail$r_status[1]),
+                                    "), while Spark completed every size. ")
+  startup <- if (nrow(ok) > 0 && min(ok$speedup) < 1) "Spark has a fixed start-up cost, so it only wins once the data is large enough. " else ""
+  note(txt, startup, "The point of Spark is that it keeps working as the data grows. The two tools run different algorithms (ALS and IBCF), so this compares what each can handle, not identical code.")
+} else missing_note(f)
+```
+
+# Tuning
+
+### Figure 8. Explicit ALS tuning: validation RMSE by rank and regularisation
+
+```{r fig8}
+f <- rpt("als_tuning_grid.csv")
+if (has(f)) {
+  d <- read.csv(f) |> filter(model == "explicit")
+  best <- d[which.min(d$val_rmse), ]
+  d$rank <- factor(d$rank); d$regParam <- factor(d$regParam)
+  mid_v <- mean(range(d$val_rmse))
+  p <- ggplot(d, aes(regParam, rank, fill = val_rmse)) +
+    geom_tile(colour = "white", linewidth = 1) +
+    geom_text(aes(label = fmt(val_rmse), colour = val_rmse < mid_v), size = 3.4, show.legend = FALSE) +
+    scale_colour_manual(values = c("TRUE" = "white", "FALSE" = ink)) +
+    scale_fill_gradient(low = ink, high = "#F0F0F0", name = "Validation RMSE") +
+    labs(title = "Choosing rank and regularisation for explicit ALS",
+         subtitle = "Validation RMSE, darker is better",
+         x = "regParam", y = "Rank (latent factors)", caption = cap("reports/als_tuning_grid.csv.")) +
+    theme(legend.key.width = unit(2.4, "cm"))
+  print(p)
+  note("The lowest validation RMSE (", fmt(best$val_rmse), ") is at rank ", as.character(best$rank), " with regParam ",
+       as.character(best$regParam), "; the worst cell scores ", fmt(max(d$val_rmse)), ", so parameter choice moves RMSE by ",
+       fmt(max(d$val_rmse) - best$val_rmse), ".")
+} else missing_note(f)
+```
+
+<br>
+
+*Rebuild this page with `Rscript -e "rmarkdown::render('dashboard.Rmd')"` after `python pipeline.py`.*

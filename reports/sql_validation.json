@@ -2,7 +2,7 @@
   "all_checks_passed": true,
   "count_mismatches": {},
   "db_size_gb": 3.76,
-  "seconds": 233.8,
+  "seconds": 184.5,
   "checks": {
     "row_counts": [
       {

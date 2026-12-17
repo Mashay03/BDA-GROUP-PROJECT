@@ -1,0 +1,66 @@
+{
+  "split": {
+    "train": 580954,
+    "validation": 82565,
+    "test": 165463,
+    "seed": 42,
+    "min_ratings_filter": 5
+  },
+  "best_explicit": {
+    "model": "explicit",
+    "rank": 50,
+    "regParam": 0.5,
+    "alpha": "",
+    "val_rmse": 1.0687,
+    "val_mae": 0.7914,
+    "val_precision_at_10": 0.0004,
+    "val_recall_at_10": 0.00233,
+    "fit_seconds": 60.0
+  },
+  "best_implicit": {
+    "model": "implicit",
+    "rank": 50,
+    "regParam": 0.1,
+    "alpha": 40.0,
+    "val_rmse": "",
+    "val_mae": "",
+    "val_precision_at_10": 0.0141,
+    "val_recall_at_10": 0.10042,
+    "fit_seconds": 63.6
+  },
+  "test_results": {
+    "global_mean": {
+      "rmse": 1.1919,
+      "mae": 0.9372
+    },
+    "product_mean": {
+      "rmse": 1.1606,
+      "mae": 0.8672
+    },
+    "user_product_bias": {
+      "rmse": 1.0704,
+      "mae": 0.7934
+    },
+    "most_popular": {
+      "precision_at_10": 0.00615,
+      "recall_at_10": 0.03194
+    },
+    "explicit_als_tuned": {
+      "rmse": 1.0699,
+      "mae": 0.7927,
+      "precision_at_10": 0.0005,
+      "recall_at_10": 0.00301
+    },
+    "implicit_als_tuned": {
+      "precision_at_10": 0.01796,
+      "recall_at_10": 0.09451
+    }
+  },
+  "ranking_users": {
+    "validation": 1000,
+    "test": 2000
+  },
+  "relevant_definition": "held-out rating >= 4",
+  "timing_seconds": 1004.3,
+  "spark_version": "4.3.0"
+}
