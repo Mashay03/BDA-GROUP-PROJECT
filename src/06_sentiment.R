@@ -92,8 +92,8 @@ by_rating <- dbGetQuery(con, "
   GROUP BY r.rating ORDER BY r.rating")
 write.csv(by_rating, file.path(rep_dir, "sentiment_by_rating.csv"), row.names = FALSE)
 
-# correlation on a fixed-seed sample of the scored reviews (cor() on 4.5M ranks is slow)
-set.seed(42)
+# Correlation is calculated on a deterministic hash-ordered sample
+# of scored reviews to avoid ranking all 4.5M reviews in R.
 smp <- dbGetQuery(con, "
   SELECT r.rating, s.afinn_mean FROM reviews r JOIN review_sentiment s USING (review_id)
   WHERE s.n_matched > 0 ORDER BY (r.review_id * 2654435761) % 1000003 LIMIT 500000")
