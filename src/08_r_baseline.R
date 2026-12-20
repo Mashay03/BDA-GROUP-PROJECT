@@ -2,7 +2,8 @@
 # Phase 3 - Step 8: R baseline with recommenderlab (owner: Asran).
 #
 # UBCF, IBCF and POPULAR on a user sample small enough for R's memory, scored with the
-# same protocol as the Spark models (steps 5/7):
+# Uses the same random 20% test fraction as the Spark baselines,
+# but a different data sample and evaluation-user set.
 #   - random 80/20 split of the ratings (test rows whose user or product has no training
 #     rating are dropped, like Spark's coldStartStrategy = "drop")
 #   - RMSE / MAE on the held-out ratings; products a model cannot score fall back to the
@@ -35,13 +36,13 @@ set.seed(SEED)
 
 # --- 1. sample users, fetch their ratings ------------------------------------
 con <- dbConnect(RSQLite::SQLite(), db_path)
-on.exit(dbDisconnect(con), add = TRUE)
 cand <- dbGetQuery(con, sprintf("SELECT user_id FROM users WHERE n_reviews >= %d", MIN_RATINGS))$user_id
 if (length(cand) < n_users) n_users <- length(cand)
 pick <- cand[sample.int(length(cand), n_users)]
 dbWriteTable(con, "tmp_sample_users", data.frame(user_id = pick), temporary = TRUE, overwrite = TRUE)
 rt <- dbGetQuery(con, "SELECT r.user_id, r.parent_asin, r.rating
                        FROM ratings r JOIN tmp_sample_users t USING (user_id)")
+dbDisconnect(con)
 
 # k-core inside the sample (each drop affects the other side, so repeat)
 for (pass in 1:3) {
