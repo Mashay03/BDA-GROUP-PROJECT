@@ -1,6 +1,6 @@
 # Amazon Video Games Recommendation Pipeline
 
-KT44102 Big Data and Analytics, Group Assignment (Topic C), Group 4, UMS FKI.
+KD44103 Big Data and Analytics, Group Assignment (Topic C), Group 4, UMS FKI.
 
 An end-to-end big data pipeline on the Amazon Reviews 2023 Video Games dataset
 (4.6M reviews, 137K products): streaming ingestion of semi-structured JSONL,
@@ -28,7 +28,7 @@ reports/*.json, *.csv  ->  dashboard.Rmd  ->  dashboard.html (8 figures)
 |---|---|
 | Phase 1: Proposal | Done (`BDA-group-project-phase-1-proposal.pdf`) |
 | Phase 2: Ingestion, storage, cleaning, EDA, preliminary model (steps 1-5) | Done, run on the full dataset |
-| Phase 3: Tuned models, sentiment, R baseline, scaling test, recommendations, dashboard (steps 6-11) | Pipeline run on the full dataset; report and slides in progress |
+| Phase 3: Tuned models, sentiment, R baseline, scaling test, recommendations, dashboard (steps 6-11) | Completed; full pipeline executed and final deliverables prepared |
 
 ## Folder structure
 
@@ -140,8 +140,7 @@ Steps 6 to 11 need the outputs of earlier steps: 6 needs step 3; 7 needs step 2;
 need about 8 GB of free disk for the interim and processed files and the database. On the full dataset
 steps 1-11 took about 75 minutes on a 12-thread laptop, most of it in tuning (step 7) and the R timing (step 10).
 
-All random choices use fixed seeds (42), so reruns give the same splits and samples.
-
+Randomised operations use fixed seeds (42) where applicable to support reproducibility. Deterministic SQL-based selections use fixed ordering or selection rules.
 ## Method in brief
 
 - **Split.** Ratings are filtered to users and products with at least 5 ratings (the "5-core": 828,982
